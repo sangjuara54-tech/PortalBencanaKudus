@@ -5,7 +5,7 @@ const ASSETS_TO_CACHE = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './Ikon Aplikasi Siaga Bencana.png'
+  './ikon-aplikasi-siaga-bencana.png'
 ];
 
 self.addEventListener('install', (event) => {
