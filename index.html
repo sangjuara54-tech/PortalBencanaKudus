@@ -144,7 +144,7 @@
                 </div>
 
                 <div class="flex items-center gap-2 shrink-0">
-                    <button id="btn-sync-now" type="button" onclick="syncFromServer(false, true)" title="Sinkronkan dengan Google Sheet" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer bg-emerald-50 text-[#065f46] border-emerald-200 hover:bg-emerald-100">
+                    <button id="btn-sync-now" type="button" onclick="syncFromServer(false, true); fetchBMKGJatengWarnings();" title="Sinkronkan dengan Google Sheet & BMKG" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer bg-emerald-50 text-[#065f46] border-emerald-200 hover:bg-emerald-100">
                         <i data-lucide="refresh-cw" id="icon-sync-now" class="w-3.5 h-3.5"></i>
                         <span class="hidden md:inline">Segarkan</span>
                     </button>
@@ -165,7 +165,7 @@
 
             <!-- TAB 1: DASHBOARD & PRAKIRAAN CUACA KUDUS -->
             <section id="tab-dashboard" class="tab-panel space-y-6">
-                <!-- Statistik Ringkas (Interaktif / Bisa Diklik) -->
+                <!-- Statistik Ringkas -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <button type="button" onclick="openRecapModal('kejadian')" class="text-left bg-white hover:bg-emerald-50/40 rounded-2xl p-4 sm:p-5 border border-slate-200 hover:border-[#047857] shadow-sm flex items-center gap-4 transition cursor-pointer group">
                         <div class="bg-[#065f46] text-amber-300 p-3.5 rounded-xl shrink-0 shadow-sm group-hover:scale-105 transition">
@@ -222,6 +222,36 @@
                             <p class="text-[11px] text-slate-500 font-medium">Hari ini • Total <strong id="stat-visitor-total" class="text-slate-700">0</strong></p>
                         </div>
                     </div>
+                </div>
+
+                <!-- Banner Peringatan Dini BMKG Jawa Tengah -->
+                <div id="bmkg-warning-banner" class="rounded-2xl border p-4 shadow-sm bg-emerald-50/80 border-emerald-200 text-slate-800 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div class="flex items-start gap-3 min-w-0">
+                        <div id="bmkg-warning-icon-wrap" class="w-10 h-10 rounded-xl bg-emerald-100 text-[#065f46] flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="bmkg-warning-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#065f46] text-amber-300">
+                                    BMKG Jateng
+                                </span>
+                                <span id="bmkg-warning-kudus-tag" class="hidden text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-600 text-white">
+                                    Terdampak: Kudus
+                                </span>
+                                <span id="bmkg-warning-time" class="text-[11px] text-slate-500">Memeriksa...</span>
+                            </div>
+                            <h4 id="bmkg-warning-title" class="text-sm font-bold text-slate-900">Peringatan Dini Cuaca Jawa Tengah</h4>
+                            <p id="bmkg-warning-summary" class="text-xs text-slate-600 leading-relaxed">
+                                Memuat informasi peringatan dini resmi BMKG...
+                            </p>
+                            <p id="bmkg-warning-area" class="text-[11px] text-slate-500 line-clamp-2"></p>
+                        </div>
+                    </div>
+                    <a id="bmkg-warning-link" href="https://www.bmkg.go.id/cuaca/peringatan-dini-cuaca/jawa-tengah" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#065f46] border border-emerald-200 shrink-0 transition">
+                        <span>Sumber BMKG</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
                 </div>
 
                 <!-- Panel Prakiraan Cuaca Realtime BMKG (9 Kecamatan) -->
@@ -341,7 +371,7 @@
                     </button>
                 </div>
 
-                <!-- Form Laporan Collapsible (Kirim & Edit) -->
+                <!-- Form Laporan Collapsible -->
                 <div id="report-form-panel" class="hidden bg-white rounded-2xl border-2 border-emerald-200 shadow-lg overflow-hidden">
                     <div class="bg-emerald-50 px-5 py-3.5 border-b border-emerald-100 flex items-center justify-between">
                         <h4 id="report-form-title" class="font-bold text-[#065f46] text-sm flex items-center gap-2">
@@ -458,7 +488,7 @@
                 <div id="reports-feed" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </section>
 
-            <!-- TAB 3: KONTAK DARURAT & KOORDINASI (DIKOSONGI SEMENTARA) -->
+            <!-- TAB 3: KONTAK DARURAT & KOORDINASI -->
             <section id="tab-kontak" class="tab-panel hidden">
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center space-y-4">
                     <div class="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto">
@@ -565,9 +595,6 @@
     </div>
 
     <script>
-        // ==========================================
-        // KONFIGURASI BACKEND GOOGLE APPS SCRIPT
-        // ==========================================
         const GAS_URL = 'https://script.google.com/macros/s/AKfycbw6Vt8p3QzM7mXeI74qDhEkAVQ21IYJBHrDMLo5g6YQA9RxoVKXSr70qwzO-E1LE1X-/exec';
 
         const STORAGE_KEY = 'portal_bencana_kudus_pwa_v1';
@@ -577,64 +604,24 @@
         const ADMIN_SESSION_KEY = 'portal_bencana_kudus_admin_v1';
         const ADMIN_PIN_STORAGE_KEY = 'portal_bencana_kudus_admin_pin_v1';
 
-        // ==========================================
-        // DATA DESA / KELURAHAN KABUPATEN KUDUS
-        // ==========================================
         const DESA_BY_KECAMATAN = {
-            'Kota Kudus': [
-                'Barongan', 'Damaran', 'Demangan', 'Glantengan', 'Kaliputu', 'Krandon',
-                'Langgardalem', 'Nganguk', 'Panjunan', 'Purwosari', 'Rendeng', 'Singocandi',
-                'Sosrokartanan', 'Sunggingan', 'Wergu Kulon', 'Wergu Wetan'
-            ],
-            'Jati': [
-                'Getaspejaten', 'Jati Kulon', 'Jati Wetan', 'Jetiskapuan', 'Jepangpakis',
-                'Loram Kulon', 'Loram Wetan', 'Megawon', 'Ngemplak', 'Pasuruhan Kidul',
-                'Pasuruhan Lor', 'Ploso', 'Tanjungkarang', 'Temulus'
-            ],
-            'Undaan': [
-                'Glagahwaru', 'Kalirejo', 'Karangrowo', 'Kutuk', 'Lambangan', 'Medini',
-                'Ngemplak', 'Sambung', 'Tanjungrejo', 'Terangmas', 'Undaan Kidul',
-                'Undaan Lor', 'Wates', 'Wonorejo'
-            ],
-            'Mejobo': [
-                'Golantepus', 'Gulang', 'Hadiwarno', 'Jojo', 'Kesambi', 'Kirig',
-                'Mejobo', 'Payaman', 'Temulus', 'Tenggeles', 'Teri'
-            ],
-            'Jekulo': [
-                'Bulungcangkring', 'Bulungkulon', 'Gondoharum', 'Hadipolo', 'Jekulo',
-                'Klaling', 'Pladen', 'Sadang', 'Sidomulyo', 'Terban', 'Tanjungrejo'
-            ],
-            'Bae': [
-                'Bae', 'Bacin', 'Dersalam', 'Gondangmanis', 'Karangbener', 'Ngembalrejo',
-                'Panjang', 'Pedawang', 'Peganjaran', 'Purworejo'
-            ],
-            'Gebog': [
-                'Besito', 'Gondosari', 'Getasrabi', 'Jurang', 'Karangmalang', 'Kedungsari',
-                'Klumpit', 'Menawan', 'Padurenan', 'Rahtawu'
-            ],
-            'Dawe': [
-                'Cendono', 'Colo', 'Cranggang', 'Glagah', 'Japan', 'Kajar', 'Kandangmas',
-                'Lau', 'Margorejo', 'Piji', 'Rejosari', 'Samirejo', 'Soco', 'Tergo',
-                'Ternadi', 'Tritis', 'Tuwang'
-            ],
-            'Kaliwungu': [
-                'Banget', 'Blimbing Kidul', 'Garung Kidul', 'Garung Lor', 'Kaliwungu',
-                'Karampel', 'Kedungdowo', 'Mijen', 'Ngembal Kulon', 'Prambatan Kidul',
-                'Prambatan Lor', 'Setrokalangan', 'Sidorekso', 'Tumpangkrasak'
-            ]
+            'Kota Kudus': ['Barongan', 'Damaran', 'Demangan', 'Glantengan', 'Kaliputu', 'Krandon', 'Langgardalem', 'Nganguk', 'Panjunan', 'Purwosari', 'Rendeng', 'Singocandi', 'Sosrokartanan', 'Sunggingan', 'Wergu Kulon', 'Wergu Wetan'],
+            'Jati': ['Getaspejaten', 'Jati Kulon', 'Jati Wetan', 'Jetiskapuan', 'Jepangpakis', 'Loram Kulon', 'Loram Wetan', 'Megawon', 'Ngemplak', 'Pasuruhan Kidul', 'Pasuruhan Lor', 'Ploso', 'Tanjungkarang', 'Temulus'],
+            'Undaan': ['Glagahwaru', 'Kalirejo', 'Karangrowo', 'Kutuk', 'Lambangan', 'Medini', 'Ngemplak', 'Sambung', 'Tanjungrejo', 'Terangmas', 'Undaan Kidul', 'Undaan Lor', 'Wates', 'Wonorejo'],
+            'Mejobo': ['Golantepus', 'Gulang', 'Hadiwarno', 'Jojo', 'Kesambi', 'Kirig', 'Mejobo', 'Payaman', 'Temulus', 'Tenggeles', 'Teri'],
+            'Jekulo': ['Bulungcangkring', 'Bulungkulon', 'Gondoharum', 'Hadipolo', 'Jekulo', 'Klaling', 'Pladen', 'Sadang', 'Sidomulyo', 'Terban', 'Tanjungrejo'],
+            'Bae': ['Bae', 'Bacin', 'Dersalam', 'Gondangmanis', 'Karangbener', 'Ngembalrejo', 'Panjang', 'Pedawang', 'Peganjaran', 'Purworejo'],
+            'Gebog': ['Besito', 'Gondosari', 'Getasrabi', 'Jurang', 'Karangmalang', 'Kedungsari', 'Klumpit', 'Menawan', 'Padurenan', 'Rahtawu'],
+            'Dawe': ['Cendono', 'Colo', 'Cranggang', 'Glagah', 'Japan', 'Kajar', 'Kandangmas', 'Lau', 'Margorejo', 'Piji', 'Rejosari', 'Samirejo', 'Soco', 'Tergo', 'Ternadi', 'Tritis', 'Tuwang'],
+            'Kaliwungu': ['Banget', 'Blimbing Kidul', 'Garung Kidul', 'Garung Lor', 'Kaliwungu', 'Karampel', 'Kedungdowo', 'Mijen', 'Ngembal Kulon', 'Prambatan Kidul', 'Prambatan Lor', 'Setrokalangan', 'Sidorekso', 'Tumpangkrasak']
         };
 
         function populateDesaDropdown(kecamatan, selectedDesa = '') {
             const desaSelect = document.getElementById('input-desa');
             const list = DESA_BY_KECAMATAN[kecamatan] || [];
-            desaSelect.innerHTML = list
-                .map(d => `<option value="${d}" ${d === selectedDesa ? 'selected' : ''}>${d}</option>`)
-                .join('');
+            desaSelect.innerHTML = list.map(d => `<option value="${d}" ${d === selectedDesa ? 'selected' : ''}>${d}</option>`).join('');
         }
 
-        // ==========================================
-        // NAVIGASI SIDEBAR & TAB
-        // ==========================================
         const tabTitles = {
             dashboard: 'Dashboard & Prakiraan Cuaca',
             laporan: 'Laporan Kejadian Realtime',
@@ -657,34 +644,22 @@
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
             const target = document.getElementById(`tab-${tabName}`);
             if (target) target.classList.remove('hidden');
-
             document.getElementById('topbar-title').textContent = tabTitles[tabName] || 'Portal Bencana Kudus';
-
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                if (btn.dataset.tab === tabName) {
-                    btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition cursor-pointer bg-amber-400 text-[#064e3b] shadow-sm';
-                } else {
-                    btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition cursor-pointer text-emerald-50 hover:bg-white/10';
-                }
+                btn.className = btn.dataset.tab === tabName
+                    ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition cursor-pointer bg-amber-400 text-[#064e3b] shadow-sm'
+                    : 'nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition cursor-pointer text-emerald-50 hover:bg-white/10';
             });
-
             if (openForm && tabName === 'laporan') {
                 resetFormToCreate();
-                const formPanel = document.getElementById('report-form-panel');
-                formPanel.classList.remove('hidden');
+                document.getElementById('report-form-panel').classList.remove('hidden');
                 setTimeout(() => document.getElementById('input-pelapor').focus(), 100);
             }
-
             if (window.innerWidth < 1024) toggleSidebar(false);
         }
 
-        document.querySelectorAll('.nav-btn').forEach(btn => {
-            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-        });
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
-        // ==========================================
-        // TOKEN PENGUNGGAH, ADMIN & STATUS SINKRONISASI
-        // ==========================================
         function getOwnerToken() {
             let token = localStorage.getItem(OWNER_TOKEN_KEY);
             if (!token) {
@@ -696,12 +671,9 @@
 
         function getOwnedIds() {
             try {
-                const raw = localStorage.getItem(OWNED_IDS_KEY);
-                const parsed = raw ? JSON.parse(raw) : [];
+                const parsed = JSON.parse(localStorage.getItem(OWNED_IDS_KEY) || '[]');
                 return Array.isArray(parsed) ? parsed : [];
-            } catch (e) {
-                return [];
-            }
+            } catch (e) { return []; }
         }
 
         function addOwnedId(id) {
@@ -745,16 +717,8 @@
         let activeAdminPin = sessionStorage.getItem(ADMIN_PIN_STORAGE_KEY) || '';
 
         function getWIBDateKey() {
-            const parts = new Intl.DateTimeFormat('en-CA', {
-                timeZone: 'Asia/Jakarta',
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit'
-            }).formatToParts(new Date());
-            const y = parts.find(p => p.type === 'year')?.value || '2026';
-            const m = parts.find(p => p.type === 'month')?.value || '01';
-            const d = parts.find(p => p.type === 'day')?.value || '01';
-            return `${y}-${m}-${d}`;
+            const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+            return `${parts.find(p => p.type === 'year')?.value || '2026'}-${parts.find(p => p.type === 'month')?.value || '01'}-${parts.find(p => p.type === 'day')?.value || '01'}`;
         }
 
         function renderVisitorCounts(todayCount, totalCount) {
@@ -767,63 +731,95 @@
         }
 
         function saveVisitorsLocal(todayCount, totalCount) {
-            try {
-                localStorage.setItem(VISITOR_KEY, JSON.stringify({
-                    tanggal: getWIBDateKey(),
-                    hariIni: Number(todayCount) || 0,
-                    total: Number(totalCount) || 0
-                }));
-            } catch (e) { /* ignore */ }
+            try { localStorage.setItem(VISITOR_KEY, JSON.stringify({ tanggal: getWIBDateKey(), hariIni: Number(todayCount) || 0, total: Number(totalCount) || 0 })); } catch (e) {}
         }
 
         function loadVisitorsLocal() {
             try {
-                const raw = localStorage.getItem(VISITOR_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    renderVisitorCounts(parsed.hariIni || 0, parsed.total || 0);
-                }
-            } catch (e) { /* ignore */ }
+                const parsed = JSON.parse(localStorage.getItem(VISITOR_KEY) || 'null');
+                if (parsed) renderVisitorCounts(parsed.hariIni || 0, parsed.total || 0);
+            } catch (e) {}
         }
 
-        // ==========================================
-        // KOMUNIKASI API GOOGLE APPS SCRIPT
-        // ==========================================
         async function syncFromServer(incrementVisitor = false, manualNotify = false) {
             const syncIcon = document.getElementById('icon-sync-now');
             if (syncIcon) syncIcon.classList.add('animate-spin');
             setSyncIndicator('loading');
-
             try {
-                const url = `${GAS_URL}?action=all&inc=${incrementVisitor ? '1' : '0'}&t=${Date.now()}`;
-                const res = await fetch(url, { method: 'GET' });
+                const res = await fetch(`${GAS_URL}?action=all&inc=${incrementVisitor ? '1' : '0'}&t=${Date.now()}`);
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const json = await res.json();
-                if (!json.ok) throw new Error(json.error || 'Respons server tidak valid');
-
+                if (!json.ok) throw new Error(json.error || 'Respons tidak valid');
                 if (Array.isArray(json.reports)) {
                     const ownedIds = getOwnedIds();
-                    reports = json.reports.map(r => ({
-                        ...r,
-                        ownedByMe: ownedIds.includes(r.id)
-                    }));
+                    reports = json.reports.map(r => ({ ...r, ownedByMe: ownedIds.includes(r.id) }));
                     saveReportsLocal();
                     renderReports();
                 }
-
                 if (json.visitors) {
                     renderVisitorCounts(json.visitors.hariIni, json.visitors.total);
                     saveVisitorsLocal(json.visitors.hariIni, json.visitors.total);
                 }
-
                 setSyncIndicator('online', 'Live');
                 if (manualNotify) showToast('Data berhasil disinkronkan dengan Google Sheet.', 'emerald');
             } catch (err) {
-                console.warn('Gagal sinkron ke Google Sheet:', err.message);
                 setSyncIndicator('offline', 'Lokal');
                 if (manualNotify) showToast('Gagal terhubung ke Google Sheet. Menampilkan data lokal.', 'red');
             } finally {
                 if (syncIcon) syncIcon.classList.remove('animate-spin');
+            }
+        }
+
+        async function fetchBMKGJatengWarnings() {
+            const banner = document.getElementById('bmkg-warning-banner');
+            const iconWrap = document.getElementById('bmkg-warning-icon-wrap');
+            const kudusTag = document.getElementById('bmkg-warning-kudus-tag');
+            const timeEl = document.getElementById('bmkg-warning-time');
+            const titleEl = document.getElementById('bmkg-warning-title');
+            const summaryEl = document.getElementById('bmkg-warning-summary');
+            const areaEl = document.getElementById('bmkg-warning-area');
+            const linkEl = document.getElementById('bmkg-warning-link');
+            if (!banner) return;
+
+            try {
+                const res = await fetch(`${GAS_URL}?action=warnings&t=${Date.now()}`);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const json = await res.json();
+                const w = json?.warnings;
+                if (!json?.ok || !w) throw new Error('Data kosong');
+
+                titleEl.textContent = w.title || 'Peringatan Dini Cuaca Jawa Tengah';
+                summaryEl.textContent = w.summary || '';
+                areaEl.textContent = w.area ? `Wilayah: ${w.area}` : '';
+                timeEl.textContent = w.effective && w.effective !== '-' ? `Berlaku: ${w.effective}` : 'Update berkala';
+                if (w.sourceUrl) linkEl.href = w.sourceUrl;
+
+                if (w.affectsKudus) {
+                    banner.className = 'rounded-2xl border-2 p-4 shadow-sm bg-red-50 border-red-300 text-slate-900 flex flex-col sm:flex-row sm:items-start justify-between gap-3';
+                    iconWrap.className = 'w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 mt-0.5';
+                    iconWrap.innerHTML = '<i data-lucide="siren" class="w-5 h-5"></i>';
+                    kudusTag.classList.remove('hidden');
+                    const siagaBadge = document.getElementById('status-siaga-badge');
+                    const siagaText = document.getElementById('status-siaga-text');
+                    if (siagaBadge && siagaText) {
+                        siagaBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+                        siagaText.textContent = 'Peringatan Dini Kudus';
+                    }
+                } else if (w.active) {
+                    banner.className = 'rounded-2xl border p-4 shadow-sm bg-amber-50/90 border-amber-300 text-slate-900 flex flex-col sm:flex-row sm:items-start justify-between gap-3';
+                    iconWrap.className = 'w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5';
+                    iconWrap.innerHTML = '<i data-lucide="alert-triangle" class="w-5 h-5"></i>';
+                    kudusTag.classList.add('hidden');
+                } else {
+                    banner.className = 'rounded-2xl border p-4 shadow-sm bg-emerald-50/80 border-emerald-200 text-slate-800 flex flex-col sm:flex-row sm:items-start justify-between gap-3';
+                    iconWrap.className = 'w-10 h-10 rounded-xl bg-emerald-100 text-[#065f46] flex items-center justify-center shrink-0 mt-0.5';
+                    iconWrap.innerHTML = '<i data-lucide="shield-check" class="w-5 h-5"></i>';
+                    kudusTag.classList.add('hidden');
+                }
+                lucide.createIcons();
+            } catch (err) {
+                timeEl.textContent = 'Tidak dapat memuat';
+                summaryEl.textContent = 'Peringatan dini Jateng belum tersedia saat ini. Gunakan tombol Sumber BMKG untuk cek langsung.';
             }
         }
 
@@ -867,42 +863,22 @@
             }
         }
 
-        function closeAdminModal() {
-            document.getElementById('admin-modal').classList.add('hidden');
-        }
+        function closeAdminModal() { document.getElementById('admin-modal').classList.add('hidden'); }
 
-        // ==========================================
-        // DATA LAPORAN (LOKAL SEBAGAI CACHE)
-        // ==========================================
         let reports = loadReportsLocal();
-
         function loadReportsLocal() {
             try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    if (Array.isArray(parsed)) return parsed;
-                }
-            } catch (e) {
-                console.warn('Gagal membaca localStorage:', e);
-            }
-            return [];
+                const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) { return []; }
         }
-
         function saveReportsLocal() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
-            } catch (e) {
-                console.warn('Gagal menyimpan ke localStorage:', e);
-            }
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(reports)); } catch (e) {}
         }
 
         function resetFormToCreate() {
             document.getElementById('edit-report-id').value = '';
-            document.getElementById('report-form-title').innerHTML = `
-                <i data-lucide="megaphone" class="w-4 h-4 text-[#047857]"></i>
-                Form Kirim Laporan Kejadian – Portal Bencana Kudus
-            `;
+            document.getElementById('report-form-title').innerHTML = `<i data-lucide="megaphone" class="w-4 h-4 text-[#047857]"></i> Form Kirim Laporan Kejadian – Portal Bencana Kudus`;
             document.getElementById('btn-submit-label').textContent = 'Kirim Laporan';
             document.getElementById('disaster-form').reset();
             populateDesaDropdown(document.getElementById('input-kecamatan').value);
@@ -916,15 +892,10 @@
                 showToast('Hanya pengunjung yang mengunggah laporan ini yang dapat mengedit.', 'red');
                 return;
             }
-
             switchTab('laporan', false);
             document.getElementById('edit-report-id').value = rep.id;
-            document.getElementById('report-form-title').innerHTML = `
-                <i data-lucide="pencil" class="w-4 h-4 text-[#047857]"></i>
-                Edit Laporan Kejadian – Portal Bencana Kudus
-            `;
+            document.getElementById('report-form-title').innerHTML = `<i data-lucide="pencil" class="w-4 h-4 text-[#047857]"></i> Edit Laporan Kejadian – Portal Bencana Kudus`;
             document.getElementById('btn-submit-label').textContent = 'Simpan Perubahan';
-
             document.getElementById('input-pelapor').value = rep.pelapor;
             document.getElementById('input-unsur').value = rep.unsur || 'Warga Masyarakat Umum';
             document.getElementById('input-kecamatan').value = rep.kecamatan;
@@ -934,7 +905,6 @@
             const radio = document.querySelector(`input[name="urgensi"][value="${rep.urgensi}"]`);
             if (radio) radio.checked = true;
             document.getElementById('input-deskripsi').value = rep.deskripsi;
-
             const formPanel = document.getElementById('report-form-panel');
             formPanel.classList.remove('hidden');
             formPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -942,169 +912,67 @@
         }
 
         async function deleteReport(id) {
-            if (!isAdminMode) {
-                showToast('Hapus laporan hanya tersedia untuk Admin.', 'red');
-                return;
-            }
+            if (!isAdminMode) return showToast('Hapus laporan hanya tersedia untuk Admin.', 'red');
             const rep = reports.find(r => r.id === id);
             if (!rep) return;
-
-            const ok = confirm(`Hapus laporan "${rep.jenis}" di Kec. ${rep.kecamatan}, Desa ${rep.desa || '-'} oleh ${rep.pelapor}?`);
-            if (!ok) return;
-
+            if (!confirm(`Hapus laporan "${rep.jenis}" di Kec. ${rep.kecamatan}, Desa ${rep.desa || '-'} oleh ${rep.pelapor}?`)) return;
             try {
-                const res = await postToServer({
-                    action: 'deleteReport',
-                    id: id,
-                    adminPin: activeAdminPin
-                });
-                if (!res.ok) {
-                    showToast(res.error || 'Gagal menghapus laporan di server.', 'red');
-                    return;
-                }
+                const res = await postToServer({ action: 'deleteReport', id, adminPin: activeAdminPin });
+                if (!res.ok) return showToast(res.error || 'Gagal menghapus laporan.', 'red');
                 reports = reports.filter(r => r.id !== id);
                 saveReportsLocal();
                 renderReports();
                 showToast('Laporan berhasil dihapus dari Google Sheet.', 'emerald');
-            } catch (err) {
-                showToast('Gagal terhubung ke server saat menghapus laporan.', 'red');
-            }
+            } catch (err) { showToast('Gagal terhubung ke server saat menghapus laporan.', 'red'); }
         }
 
-        // ==========================================
-        // MODAL REKAP DASHBOARD
-        // ==========================================
         function openRecapModal(type) {
             const titleEl = document.getElementById('recap-modal-title');
             const subEl = document.getElementById('recap-modal-subtitle');
             const bodyEl = document.getElementById('recap-modal-body');
-
             const activeReports = reports.filter(r => r.status === 'Aktif');
             const doneReports = reports.filter(r => r.status === 'Selesai');
 
             if (type === 'kejadian') {
                 titleEl.textContent = 'Rekap Kejadian Bencana';
                 subEl.textContent = `Total ${reports.length} laporan (${activeReports.length} aktif, ${doneReports.length} selesai)`;
-
                 const byJenis = {};
                 reports.forEach(r => { byJenis[r.jenis] = (byJenis[r.jenis] || 0) + 1; });
-
-                const jenisHtml = Object.entries(byJenis).map(([jenis, count]) => `
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex items-center justify-between">
-                        <span class="font-semibold text-[#065f46] text-xs">${jenis}</span>
-                        <span class="font-extrabold text-slate-900 text-sm">${count}</span>
-                    </div>
-                `).join('');
-
-                const listHtml = reports.map(r => `
-                    <div class="border border-slate-200 rounded-xl p-3 space-y-1">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="font-bold text-slate-900 text-xs sm:text-sm">${r.jenis} • Kec. ${r.kecamatan}, Desa ${r.desa || '-'}</span>
-                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${r.status === 'Aktif' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-[#065f46]'}">${r.status}</span>
-                        </div>
-                        <p class="text-xs text-slate-600">${r.lokasi}</p>
-                        <p class="text-[11px] text-slate-500">Pelapor: ${r.pelapor} (${r.unsur}) • Urgensi: ${r.urgensi}</p>
-                    </div>
-                `).join('');
-
-                bodyEl.innerHTML = reports.length === 0
-                    ? `<p class="text-center text-slate-500 py-6">Belum ada laporan tercatat.</p>`
-                    : `
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">${jenisHtml}</div>
-                        <div class="space-y-2.5">${listHtml}</div>
-                    `;
+                const jenisHtml = Object.entries(byJenis).map(([jenis, count]) => `<div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex items-center justify-between"><span class="font-semibold text-[#065f46] text-xs">${jenis}</span><span class="font-extrabold text-slate-900 text-sm">${count}</span></div>`).join('');
+                const listHtml = reports.map(r => `<div class="border border-slate-200 rounded-xl p-3 space-y-1"><div class="flex items-center justify-between gap-2"><span class="font-bold text-slate-900 text-xs sm:text-sm">${r.jenis} • Kec. ${r.kecamatan}, Desa ${r.desa || '-'}</span><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${r.status === 'Aktif' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-[#065f46]'}">${r.status}</span></div><p class="text-xs text-slate-600">${r.lokasi}</p><p class="text-[11px] text-slate-500">Pelapor: ${r.pelapor} (${r.unsur}) • Urgensi: ${r.urgensi}</p></div>`).join('');
+                bodyEl.innerHTML = reports.length === 0 ? `<p class="text-center text-slate-500 py-6">Belum ada laporan tercatat.</p>` : `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">${jenisHtml}</div><div class="space-y-2.5">${listHtml}</div>`;
             } else if (type === 'siaga') {
                 const daruratCount = activeReports.filter(r => r.urgensi === 'Darurat').length;
                 const sedangCount = activeReports.filter(r => r.urgensi === 'Sedang').length;
                 const ringanCount = activeReports.filter(r => r.urgensi === 'Ringan').length;
-                const statusLabel = document.getElementById('stat-siaga-label').textContent;
-
                 titleEl.textContent = 'Rekap Status Siaga';
-                subEl.textContent = `Status saat ini: ${statusLabel} • Cuaca acuan: ${currentWeatherDesc}`;
-
-                bodyEl.innerHTML = `
-                    <div class="grid grid-cols-3 gap-3 text-center">
-                        <div class="bg-red-50 border border-red-200 rounded-xl p-3">
-                            <p class="text-[11px] font-semibold text-red-700">Darurat (Aktif)</p>
-                            <p class="text-2xl font-extrabold text-red-700 mt-1">${daruratCount}</p>
-                        </div>
-                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
-                            <p class="text-[11px] font-semibold text-amber-700">Sedang (Aktif)</p>
-                            <p class="text-2xl font-extrabold text-amber-700 mt-1">${sedangCount}</p>
-                        </div>
-                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-                            <p class="text-[11px] font-semibold text-[#065f46]">Ringan (Aktif)</p>
-                            <p class="text-2xl font-extrabold text-[#065f46] mt-1">${ringanCount}</p>
-                        </div>
-                    </div>
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5 text-xs text-slate-600">
-                        <p class="font-bold text-slate-800">Keterangan Status Siaga</p>
-                        <p>• <strong>Siaga Darurat</strong>: terdapat laporan aktif berurgensi Darurat atau cuaca ekstrem.</p>
-                        <p>• <strong>Waspada</strong>: terdapat laporan aktif Sedang/Ringan atau potensi hujan.</p>
-                        <p>• <strong>Aman</strong>: tidak ada laporan aktif dan cuaca relatif kondusif.</p>
-                    </div>
-                `;
+                subEl.textContent = `Status saat ini: ${document.getElementById('stat-siaga-label').textContent} • Cuaca acuan: ${currentWeatherDesc}`;
+                bodyEl.innerHTML = `<div class="grid grid-cols-3 gap-3 text-center"><div class="bg-red-50 border border-red-200 rounded-xl p-3"><p class="text-[11px] font-semibold text-red-700">Darurat (Aktif)</p><p class="text-2xl font-extrabold text-red-700 mt-1">${daruratCount}</p></div><div class="bg-amber-50 border border-amber-200 rounded-xl p-3"><p class="text-[11px] font-semibold text-amber-700">Sedang (Aktif)</p><p class="text-2xl font-extrabold text-amber-700 mt-1">${sedangCount}</p></div><div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><p class="text-[11px] font-semibold text-[#065f46]">Ringan (Aktif)</p><p class="text-2xl font-extrabold text-[#065f46] mt-1">${ringanCount}</p></div></div>`;
             } else {
                 const kecMap = new Map();
                 activeReports.forEach(r => {
-                    if (!kecMap.has(r.kecamatan)) {
-                        kecMap.set(r.kecamatan, { count: 0, desas: new Set() });
-                    }
+                    if (!kecMap.has(r.kecamatan)) kecMap.set(r.kecamatan, { count: 0, desas: new Set() });
                     const entry = kecMap.get(r.kecamatan);
                     entry.count += 1;
                     if (r.desa) entry.desas.add(r.desa);
                 });
-
                 titleEl.textContent = 'Rekap Kecamatan Terdampak & Desa';
                 subEl.textContent = `${kecMap.size} kecamatan terdampak aktif di Kabupaten Kudus`;
-
-                if (kecMap.size === 0) {
-                    bodyEl.innerHTML = `<p class="text-center text-slate-500 py-6">Tidak ada kecamatan dengan laporan aktif saat ini.</p>`;
-                } else {
-                    bodyEl.innerHTML = Array.from(kecMap.entries()).map(([kec, info]) => {
-                        const desaBadges = Array.from(info.desas).map(d =>
-                            `<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-50 text-[#065f46] border border-emerald-200 text-xs font-semibold">${d}</span>`
-                        ).join('');
-                        return `
-                            <div class="border border-slate-200 rounded-xl p-4 space-y-2.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <h4 class="font-bold text-slate-900">Kecamatan ${kec}</h4>
-                                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">${info.count} laporan aktif</span>
-                                </div>
-                                <div class="space-y-1">
-                                    <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Desa / Kelurahan Terdampak:</p>
-                                    <div class="flex flex-wrap gap-1.5">${desaBadges || '<span class="text-xs text-slate-400">-</span>'}</div>
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
-                }
+                bodyEl.innerHTML = kecMap.size === 0 ? `<p class="text-center text-slate-500 py-6">Tidak ada kecamatan dengan laporan aktif saat ini.</p>` : Array.from(kecMap.entries()).map(([kec, info]) => `<div class="border border-slate-200 rounded-xl p-4 space-y-2.5"><div class="flex items-center justify-between gap-2"><h4 class="font-bold text-slate-900">Kecamatan ${kec}</h4><span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">${info.count} laporan aktif</span></div><div class="flex flex-wrap gap-1.5">${Array.from(info.desas).map(d => `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-[#065f46] border border-emerald-200 text-xs font-semibold">${d}</span>`).join('')}</div></div>`).join('');
             }
-
             document.getElementById('recap-modal').classList.remove('hidden');
             lucide.createIcons();
         }
+        function closeRecapModal() { document.getElementById('recap-modal').classList.add('hidden'); }
 
-        function closeRecapModal() {
-            document.getElementById('recap-modal').classList.add('hidden');
-        }
-
-        // ==========================================
-        // JAM DIGITAL WIB REALTIME
-        // ==========================================
         function updateClock() {
             const now = new Date();
-            const timeOptions = { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
-            const dateOptions = { timeZone: 'Asia/Jakarta', weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' };
-            document.getElementById('clock-wib').textContent = now.toLocaleTimeString('id-ID', timeOptions).replace(/\./g, ':') + ' WIB';
-            document.getElementById('date-wib').textContent = now.toLocaleDateString('id-ID', dateOptions);
+            document.getElementById('clock-wib').textContent = now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(/\./g, ':') + ' WIB';
+            document.getElementById('date-wib').textContent = now.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
         }
         setInterval(updateClock, 1000);
         updateClock();
 
-        // ==========================================
-        // PRAKIRAAN CUACA REALTIME BMKG
-        // ==========================================
         function getWeatherIconName(desc) {
             const d = (desc || '').toLowerCase();
             if (d.includes('petir') || d.includes('badai')) return 'cloud-lightning';
@@ -1131,14 +999,7 @@
                 const p = patterns[(seed + i) % patterns.length];
                 const hourStr = slotTime.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false }).replace(/\./g, ':');
                 const dayStr = slotTime.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'short' });
-                items.push({
-                    timeLabel: i === 0 ? 'Saat Ini' : `${dayStr}, ${hourStr}`,
-                    t: p.tBase + ((i % 2 === 0) ? 0 : 1),
-                    weather_desc: p.desc,
-                    hu: p.huBase - (i % 3),
-                    ws: p.wsBase + (i % 4),
-                    wd: p.wd
-                });
+                items.push({ timeLabel: i === 0 ? 'Saat Ini' : `${dayStr}, ${hourStr}`, t: p.tBase + (i % 2 === 0 ? 0 : 1), weather_desc: p.desc, hu: p.huBase - (i % 3), ws: p.wsBase + (i % 4), wd: p.wd });
             }
             return { items, isSimulated: true, locationName: labelName };
         }
@@ -1151,60 +1012,41 @@
             const contentEl = document.getElementById('weather-content');
             const modeBadge = document.getElementById('weather-badge-mode');
             const refreshIcon = document.querySelector('#btn-refresh-weather i');
-
             loadingEl.classList.remove('hidden');
             contentEl.classList.add('hidden');
             if (refreshIcon) refreshIcon.classList.add('animate-spin');
 
             let weatherData = null;
-
             try {
-                const url = `https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=${adm4}`;
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 5000);
-
-                const response = await fetch(url, { signal: controller.signal });
+                const response = await fetch(`https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=${adm4}`, { signal: controller.signal });
                 clearTimeout(timeoutId);
-
                 if (!response.ok) throw new Error('HTTP ' + response.status);
                 const json = await response.json();
-
                 const cuacaBlocks = json?.data?.[0]?.cuaca;
-                if (!cuacaBlocks || !Array.isArray(cuacaBlocks)) throw new Error('Struktur data tidak sesuai');
-
-                const flatList = cuacaBlocks.flat().slice(0, 8);
-                const items = flatList.map((entry, idx) => {
-                    const localDt = entry.local_datetime || '';
-                    const timePart = localDt.split(' ')[1]?.slice(0, 5) || '--:--';
-                    return {
-                        timeLabel: idx === 0 ? 'Saat Ini' : `${timePart} WIB`,
-                        t: entry.t ?? 28,
-                        weather_desc: entry.weather_desc || 'Berawan',
-                        hu: entry.hu ?? 75,
-                        ws: Math.round(entry.ws ?? 10),
-                        wd: entry.wd || 'Timur'
-                    };
-                });
-
+                if (!Array.isArray(cuacaBlocks)) throw new Error('Struktur tidak sesuai');
+                const items = cuacaBlocks.flat().slice(0, 8).map((entry, idx) => ({
+                    timeLabel: idx === 0 ? 'Saat Ini' : `${(entry.local_datetime || '').split(' ')[1]?.slice(0, 5) || '--:--'} WIB`,
+                    t: entry.t ?? 28,
+                    weather_desc: entry.weather_desc || 'Berawan',
+                    hu: entry.hu ?? 75,
+                    ws: Math.round(entry.ws ?? 10),
+                    wd: entry.wd || 'Timur'
+                }));
                 weatherData = { items, isSimulated: false, locationName: labelName };
             } catch (err) {
-                console.warn('Fallback ke simulasi BMKG (CORS/Jaringan):', err.message);
                 weatherData = generateSimulatedBMKG(adm4, labelName);
             }
 
             renderWeather(weatherData);
-
             loadingEl.classList.add('hidden');
             contentEl.classList.remove('hidden');
             if (refreshIcon) refreshIcon.classList.remove('animate-spin');
-
-            if (weatherData.isSimulated) {
-                modeBadge.textContent = 'Simulasi (Fallback CORS)';
-                modeBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200';
-            } else {
-                modeBadge.textContent = 'API BMKG Langsung';
-                modeBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-50 text-[#065f46] border border-emerald-200';
-            }
+            modeBadge.textContent = weatherData.isSimulated ? 'Simulasi (Fallback CORS)' : 'API BMKG Langsung';
+            modeBadge.className = weatherData.isSimulated
+                ? 'text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200'
+                : 'text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-50 text-[#065f46] border border-emerald-200';
         }
 
         function renderWeather(data) {
@@ -1216,55 +1058,39 @@
             document.getElementById('current-hu').textContent = current.hu + '%';
             document.getElementById('current-ws').textContent = current.ws + ' km/j';
             document.getElementById('current-wd').textContent = current.wd;
-
-            const iconName = getWeatherIconName(current.weather_desc);
-            document.getElementById('current-icon-container').innerHTML = `<i data-lucide="${iconName}" class="w-12 h-12"></i>`;
+            document.getElementById('current-icon-container').innerHTML = `<i data-lucide="${getWeatherIconName(current.weather_desc)}" class="w-12 h-12"></i>`;
 
             const siagaBadge = document.getElementById('status-siaga-badge');
             const siagaText = document.getElementById('status-siaga-text');
             const descLower = current.weather_desc.toLowerCase();
-            if (descLower.includes('lebat') || descLower.includes('petir')) {
-                siagaBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
-                siagaText.textContent = 'Siaga Cuaca Ekstrem';
-            } else if (descLower.includes('hujan')) {
-                siagaBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
-                siagaText.textContent = 'Waspada Hujan';
-            } else {
-                siagaBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-[#065f46] border border-emerald-200';
-                siagaText.textContent = 'Kondisi Aman';
+            if (siagaText.textContent !== 'Peringatan Dini Kudus') {
+                if (descLower.includes('lebat') || descLower.includes('petir')) {
+                    siagaBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+                    siagaText.textContent = 'Siaga Cuaca Ekstrem';
+                } else if (descLower.includes('hujan')) {
+                    siagaBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+                    siagaText.textContent = 'Waspada Hujan';
+                } else {
+                    siagaBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-[#065f46] border border-emerald-200';
+                    siagaText.textContent = 'Kondisi Aman';
+                }
             }
 
-            const timelineEl = document.getElementById('forecast-timeline');
-            timelineEl.innerHTML = data.items.map((item, idx) => {
-                const ic = getWeatherIconName(item.weather_desc);
+            document.getElementById('forecast-timeline').innerHTML = data.items.map((item, idx) => {
                 const activeClass = idx === 0 ? 'bg-[#047857] text-white border-[#065f46] shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200';
                 const subTextClass = idx === 0 ? 'text-amber-200' : 'text-slate-500';
                 const iconClass = idx === 0 ? 'text-amber-300' : 'text-[#047857]';
-                return `
-                    <div class="shrink-0 w-24 rounded-2xl border p-3 flex flex-col items-center text-center gap-1.5 ${activeClass}">
-                        <span class="text-[11px] font-semibold ${subTextClass}">${item.timeLabel}</span>
-                        <i data-lucide="${ic}" class="w-6 h-6 ${iconClass} my-0.5"></i>
-                        <span class="text-base font-extrabold leading-none">${item.t}°C</span>
-                        <span class="text-[10px] font-medium leading-tight line-clamp-1">${item.weather_desc}</span>
-                    </div>
-                `;
+                return `<div class="shrink-0 w-24 rounded-2xl border p-3 flex flex-col items-center text-center gap-1.5 ${activeClass}"><span class="text-[11px] font-semibold ${subTextClass}">${item.timeLabel}</span><i data-lucide="${getWeatherIconName(item.weather_desc)}" class="w-6 h-6 ${iconClass} my-0.5"></i><span class="text-base font-extrabold leading-none">${item.t}°C</span><span class="text-[10px] font-medium leading-tight line-clamp-1">${item.weather_desc}</span></div>`;
             }).join('');
-
             lucide.createIcons();
         }
 
-        // ==========================================
-        // STATISTIK & FEED LAPORAN BENCANA
-        // ==========================================
         function getRelativeTime(timestamp) {
             const diffSec = Math.floor((Date.now() - timestamp) / 1000);
             if (diffSec < 60) return 'Baru saja';
-            const diffMin = Math.floor(diffSec / 60);
-            if (diffMin < 60) return `${diffMin} menit lalu`;
-            const diffHour = Math.floor(diffMin / 60);
-            if (diffHour < 24) return `${diffHour} jam lalu`;
-            const diffDay = Math.floor(diffHour / 24);
-            return `${diffDay} hari lalu`;
+            if (diffSec < 3600) return `${Math.floor(diffSec / 60)} menit lalu`;
+            if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} jam lalu`;
+            return `${Math.floor(diffSec / 86400)} hari lalu`;
         }
 
         function formatWaktuWIB(timestamp) {
@@ -1275,36 +1101,20 @@
         }
 
         function formatPesanWA(laporan) {
-            const waktuStr = formatWaktuWIB(laporan.timestamp);
-            const statusText = laporan.status === 'Selesai'
-                ? 'Selesai Ditangani'
-                : `${laporan.urgensi} (Aktif)`;
-            return `*LAPORAN KEJADIAN BENCANA*
-*PORTAL BENCANA KUDUS*
-————————————
-📌 *Kategori:* ${laporan.jenis}
-📍 *Lokasi:* Kec. ${laporan.kecamatan}, Desa ${laporan.desa || '-'} — ${laporan.lokasi}
-🕐 *Waktu:* ${waktuStr} WIB
-👤 *Pelapor:* ${laporan.pelapor} (${laporan.unsur || 'Warga Masyarakat Umum'})
-📝 *Keterangan/Dampak:* ${laporan.deskripsi}
-⚠️ *Status:* ${statusText}
-————————————
-_Siaga Informasi, Tanggap Aksi, Peduli Sesama_`;
+            const statusText = laporan.status === 'Selesai' ? 'Selesai Ditangani' : `${laporan.urgensi} (Aktif)`;
+            return `*LAPORAN KEJADIAN BENCANA*\n*PORTAL BENCANA KUDUS*\n————————————\n📌 *Kategori:* ${laporan.jenis}\n📍 *Lokasi:* Kec. ${laporan.kecamatan}, Desa ${laporan.desa || '-'} — ${laporan.lokasi}\n🕐 *Waktu:* ${formatWaktuWIB(laporan.timestamp)} WIB\n👤 *Pelapor:* ${laporan.pelapor} (${laporan.unsur || 'Warga Masyarakat Umum'})\n📝 *Keterangan/Dampak:* ${laporan.deskripsi}\n⚠️ *Status:* ${statusText}\n————————————\n_Siaga Informasi, Tanggap Aksi, Peduli Sesama_`;
         }
 
         function sendReportToWA(id) {
             const rep = reports.find(r => r.id === id);
             if (!rep) return;
-            const text = formatPesanWA(rep);
-            copyPlainText(text, 'Teks laporan disalin! Membuka Grup WA Relawan, silakan tempel (paste) & kirim.');
-            const groupUrl = 'https://chat.whatsapp.com/K6V1sTQtsaG2dHOumzCmq4';
-            window.open(groupUrl, '_blank', 'noopener,noreferrer');
+            copyPlainText(formatPesanWA(rep), 'Teks laporan disalin! Membuka Grup WA Relawan, silakan tempel (paste) & kirim.');
+            window.open('https://chat.whatsapp.com/K6V1sTQtsaG2dHOumzCmq4', '_blank', 'noopener,noreferrer');
         }
 
         function copyReportText(id) {
             const rep = reports.find(r => r.id === id);
-            if (!rep) return;
-            copyPlainText(formatPesanWA(rep));
+            if (rep) copyPlainText(formatPesanWA(rep));
         }
 
         function copyPlainText(text, customMessage = 'Teks laporan berhasil disalin ke clipboard!') {
@@ -1315,12 +1125,7 @@ _Siaga Informasi, Tanggap Aksi, Peduli Sesama_`;
             textarea.style.left = '-9999px';
             document.body.appendChild(textarea);
             textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast(customMessage, 'emerald');
-            } catch (err) {
-                showToast('Gagal menyalin teks laporan.', 'red');
-            }
+            try { document.execCommand('copy'); showToast(customMessage, 'emerald'); } catch (err) { showToast('Gagal menyalin teks laporan.', 'red'); }
             document.body.removeChild(textarea);
         }
 
@@ -1331,11 +1136,7 @@ _Siaga Informasi, Tanggap Aksi, Peduli Sesama_`;
             document.getElementById('wa-confirm-modal').classList.remove('hidden');
             lucide.createIcons();
         }
-
-        function closeWAModal() {
-            document.getElementById('wa-confirm-modal').classList.add('hidden');
-            currentModalReportId = null;
-        }
+        function closeWAModal() { document.getElementById('wa-confirm-modal').classList.add('hidden'); currentModalReportId = null; }
 
         function getTypeMeta(jenis) {
             switch (jenis) {
@@ -1360,12 +1161,10 @@ _Siaga Informasi, Tanggap Aksi, Peduli Sesama_`;
             const activeReports = reports.filter(r => r.status === 'Aktif');
             const affectedKec = new Set(activeReports.map(r => r.kecamatan));
             const hasDarurat = activeReports.some(r => r.urgensi === 'Darurat');
-
             document.getElementById('stat-total').textContent = reports.length;
             document.getElementById('stat-active-sub').textContent = `${activeReports.length} laporan aktif ditangani`;
             document.getElementById('stat-kecamatan').textContent = affectedKec.size;
             document.getElementById('sidebar-report-count').textContent = activeReports.length;
-
             const statSiaga = document.getElementById('stat-siaga-label');
             if (hasDarurat) {
                 statSiaga.textContent = 'Siaga Darurat';
@@ -1382,22 +1181,12 @@ _Siaga Informasi, Tanggap Aksi, Peduli Sesama_`;
         function renderReports() {
             updateStats();
             const feed = document.getElementById('reports-feed');
-            const filtered = activeFilter === 'Semua'
-                ? reports
-                : reports.filter(r => r.jenis === activeFilter);
-
+            const filtered = activeFilter === 'Semua' ? reports : reports.filter(r => r.jenis === activeFilter);
             if (filtered.length === 0) {
-                feed.innerHTML = `
-                    <div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-slate-500">
-                        <i data-lucide="inbox" class="w-10 h-10 mx-auto text-slate-300 mb-2"></i>
-                        <p class="font-semibold text-sm">Belum ada laporan untuk kategori "${activeFilter}".</p>
-                        <p class="text-xs mt-1">Gunakan tombol "Kirim Laporan Kejadian" untuk menambahkan laporan baru.</p>
-                    </div>
-                `;
+                feed.innerHTML = `<div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-slate-500"><i data-lucide="inbox" class="w-10 h-10 mx-auto text-slate-300 mb-2"></i><p class="font-semibold text-sm">Belum ada laporan untuk kategori "${activeFilter}".</p></div>`;
                 lucide.createIcons();
                 return;
             }
-
             feed.innerHTML = filtered.map(rep => {
                 const meta = getTypeMeta(rep.jenis);
                 const urgClass = getUrgencyBadge(rep.urgensi);
@@ -1405,149 +1194,50 @@ _Siaga Informasi, Tanggap Aksi, Peduli Sesama_`;
                 const highlightClass = rep.id === newestReportId ? 'animate-highlight' : '';
                 const mine = isOwnedByMe(rep);
                 const canEdit = mine || isAdminMode;
-
-                return `
-                    <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4 transition ${isDone ? 'opacity-75 bg-slate-50/70' : ''} ${highlightClass}">
-                        <div class="space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg border ${meta.color}">
-                                        <i data-lucide="${meta.icon}" class="w-3.5 h-3.5"></i>
-                                        ${rep.jenis}
-                                    </span>
-                                    <span class="text-[11px] font-bold px-2 py-1 rounded-lg border ${urgClass}">
-                                        ${rep.urgensi}
-                                    </span>
-                                    ${mine ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200">Laporan Anda</span>` : ''}
-                                </div>
-                                <span class="text-[11px] font-medium text-slate-400 flex items-center gap-1">
-                                    <i data-lucide="clock" class="w-3 h-3"></i>
-                                    ${getRelativeTime(rep.timestamp)}
-                                </span>
-                            </div>
-
-                            <div>
-                                <h4 class="font-bold text-slate-900 text-sm sm:text-base leading-snug flex items-start gap-1.5">
-                                    <i data-lucide="map-pin" class="w-4 h-4 text-[#047857] shrink-0 mt-0.5"></i>
-                                    <span>Kec. ${rep.kecamatan}, Desa ${rep.desa || '-'} — ${rep.lokasi}</span>
-                                </h4>
-                                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${rep.deskripsi}</p>
-                            </div>
-                        </div>
-
-                        <div class="pt-3 border-t border-slate-100 space-y-2.5">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
-                                    <span class="inline-flex items-center gap-1 font-medium">
-                                        <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i>
-                                        ${rep.pelapor}
-                                    </span>
-                                    <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-[#065f46] border border-emerald-200 font-bold text-[10px]">
-                                        ${rep.unsur || 'Warga Masyarakat Umum'}
-                                    </span>
-                                </div>
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    ${canEdit ? `
-                                        <button onclick="openEditReport('${rep.id}')" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
-                                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                            Edit
-                                        </button>
-                                    ` : ''}
-                                    ${isAdminMode ? `
-                                        <button onclick="deleteReport('${rep.id}')" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition cursor-pointer">
-                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                            Hapus
-                                        </button>
-                                    ` : ''}
-                                    <button onclick="toggleReportStatus('${rep.id}')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer ${isDone ? 'bg-emerald-100 text-[#065f46] hover:bg-emerald-200' : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-[#065f46]'}">
-                                        <i data-lucide="${isDone ? 'check-circle-2' : 'check'}" class="w-3.5 h-3.5"></i>
-                                        ${isDone ? 'Selesai Ditangani' : 'Tandai Selesai'}
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 pt-1">
-                                <button onclick="sendReportToWA('${rep.id}')" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm transition active:scale-95 cursor-pointer">
-                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                                    Kirim ke WA
-                                </button>
-                                <button onclick="copyReportText('${rep.id}')" class="inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">
-                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                    Salin Teks
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-                `;
+                return `<article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4 transition ${isDone ? 'opacity-75 bg-slate-50/70' : ''} ${highlightClass}"><div class="space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1.5"><span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg border ${meta.color}"><i data-lucide="${meta.icon}" class="w-3.5 h-3.5"></i>${rep.jenis}</span><span class="text-[11px] font-bold px-2 py-1 rounded-lg border ${urgClass}">${rep.urgensi}</span>${mine ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200">Laporan Anda</span>` : ''}</div><span class="text-[11px] font-medium text-slate-400 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i>${getRelativeTime(rep.timestamp)}</span></div><div><h4 class="font-bold text-slate-900 text-sm sm:text-base leading-snug flex items-start gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-[#047857] shrink-0 mt-0.5"></i><span>Kec. ${rep.kecamatan}, Desa ${rep.desa || '-'} — ${rep.lokasi}</span></h4><p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${rep.deskripsi}</p></div></div><div class="pt-3 border-t border-slate-100 space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600"><span class="inline-flex items-center gap-1 font-medium"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i>${rep.pelapor}</span><span class="px-2 py-0.5 rounded-md bg-emerald-50 text-[#065f46] border border-emerald-200 font-bold text-[10px]">${rep.unsur || 'Warga Masyarakat Umum'}</span></div><div class="flex flex-wrap items-center gap-1.5">${canEdit ? `<button onclick="openEditReport('${rep.id}')" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer"><i data-lucide="pencil" class="w-3.5 h-3.5"></i>Edit</button>` : ''}${isAdminMode ? `<button onclick="deleteReport('${rep.id}')" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i>Hapus</button>` : ''}<button onclick="toggleReportStatus('${rep.id}')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer ${isDone ? 'bg-emerald-100 text-[#065f46] hover:bg-emerald-200' : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-[#065f46]'}"><i data-lucide="${isDone ? 'check-circle-2' : 'check'}" class="w-3.5 h-3.5"></i>${isDone ? 'Selesai Ditangani' : 'Tandai Selesai'}</button></div></div><div class="flex items-center gap-2 pt-1"><button onclick="sendReportToWA('${rep.id}')" class="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm transition active:scale-95 cursor-pointer"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i>Kirim ke WA</button><button onclick="copyReportText('${rep.id}')" class="inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer"><i data-lucide="copy" class="w-3.5 h-3.5"></i>Salin Teks</button></div></div></article>`;
             }).join('');
-
             lucide.createIcons();
-            if (newestReportId) {
-                setTimeout(() => { newestReportId = null; }, 2600);
-            }
+            if (newestReportId) setTimeout(() => { newestReportId = null; }, 2600);
         }
 
         async function toggleReportStatus(id) {
             const idx = reports.findIndex(r => r.id === id);
             if (idx === -1) return;
             try {
-                const res = await postToServer({ action: 'toggleStatus', id: id });
+                const res = await postToServer({ action: 'toggleStatus', id });
                 if (!res.ok) throw new Error(res.error || 'Gagal memperbarui status.');
                 reports[idx].status = res.status;
                 saveReportsLocal();
                 renderReports();
                 showToast(res.status === 'Selesai' ? 'Laporan ditandai selesai ditangani.' : 'Status laporan dikembalikan ke aktif.', 'emerald');
-            } catch (err) {
-                showToast('Gagal menyimpan status ke Google Sheet.', 'red');
-            }
+            } catch (err) { showToast('Gagal menyimpan status ke Google Sheet.', 'red'); }
         }
 
         function showToast(message, color = 'emerald') {
             const container = document.getElementById('toast-container');
-            const bgClass = color === 'red' ? 'bg-red-600' : 'bg-[#065f46]';
             const toast = document.createElement('div');
-            toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-lg border-l-4 border-amber-400 text-xs sm:text-sm font-medium flex items-center gap-2.5 toast-enter pointer-events-auto`;
+            toast.className = `${color === 'red' ? 'bg-red-600' : 'bg-[#065f46]'} text-white px-4 py-3 rounded-xl shadow-lg border-l-4 border-amber-400 text-xs sm:text-sm font-medium flex items-center gap-2.5 toast-enter pointer-events-auto`;
             toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-amber-300 shrink-0"></i><span>${message}</span>`;
             container.appendChild(toast);
             lucide.createIcons();
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.3s ease';
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s ease'; setTimeout(() => toast.remove(), 300); }, 3500);
         }
 
-        // ==========================================
-        // EVENT LISTENERS
-        // ==========================================
         const kecInput = document.getElementById('input-kecamatan');
         kecInput.addEventListener('change', () => populateDesaDropdown(kecInput.value));
-
         document.getElementById('kecamatan-select').addEventListener('change', fetchBMKGWeather);
         document.getElementById('btn-refresh-weather').addEventListener('click', fetchBMKGWeather);
 
         const formPanel = document.getElementById('report-form-panel');
-        document.getElementById('btn-toggle-form').addEventListener('click', () => {
-            resetFormToCreate();
-            formPanel.classList.toggle('hidden');
-            if (!formPanel.classList.contains('hidden')) {
-                document.getElementById('input-pelapor').focus();
-            }
-        });
-        document.getElementById('btn-close-form').addEventListener('click', () => {
-            resetFormToCreate();
-            formPanel.classList.add('hidden');
-        });
-        document.getElementById('btn-cancel-form').addEventListener('click', () => {
-            resetFormToCreate();
-            formPanel.classList.add('hidden');
-        });
+        document.getElementById('btn-toggle-form').addEventListener('click', () => { resetFormToCreate(); formPanel.classList.toggle('hidden'); if (!formPanel.classList.contains('hidden')) document.getElementById('input-pelapor').focus(); });
+        document.getElementById('btn-close-form').addEventListener('click', () => { resetFormToCreate(); formPanel.classList.add('hidden'); });
+        document.getElementById('btn-cancel-form').addEventListener('click', () => { resetFormToCreate(); formPanel.classList.add('hidden'); });
 
         document.getElementById('disaster-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const submitBtn = document.getElementById('btn-submit-report');
             const submitLabel = document.getElementById('btn-submit-label');
             const editId = document.getElementById('edit-report-id').value.trim();
-
             const pelapor = document.getElementById('input-pelapor').value.trim();
             const unsur = document.getElementById('input-unsur').value;
             const kecamatan = document.getElementById('input-kecamatan').value;
@@ -1559,168 +1249,79 @@ _Siaga Informasi, Tanggap Aksi, Peduli Sesama_`;
 
             submitBtn.disabled = true;
             submitLabel.textContent = editId ? 'Menyimpan...' : 'Mengirim...';
-
             try {
                 if (editId) {
-                    const res = await postToServer({
-                        action: 'editReport',
-                        id: editId,
-                        ownerToken: getOwnerToken(),
-                        adminPin: isAdminMode ? activeAdminPin : '',
-                        report: { pelapor, unsur, kecamatan, desa, lokasi, jenis, urgensi, deskripsi }
-                    });
+                    const res = await postToServer({ action: 'editReport', id: editId, ownerToken: getOwnerToken(), adminPin: isAdminMode ? activeAdminPin : '', report: { pelapor, unsur, kecamatan, desa, lokasi, jenis, urgensi, deskripsi } });
                     if (!res.ok) throw new Error(res.error || 'Gagal mengedit laporan.');
-
                     const idx = reports.findIndex(r => r.id === editId);
-                    if (idx !== -1) {
-                        reports[idx] = {
-                            ...reports[idx],
-                            pelapor, unsur, kecamatan, desa, lokasi, jenis, urgensi, deskripsi,
-                            updatedAt: Date.now()
-                        };
-                        newestReportId = reports[idx].id;
-                    }
-                    saveReportsLocal();
-                    renderReports();
-                    resetFormToCreate();
-                    formPanel.classList.add('hidden');
+                    if (idx !== -1) { reports[idx] = { ...reports[idx], pelapor, unsur, kecamatan, desa, lokasi, jenis, urgensi, deskripsi, updatedAt: Date.now() }; newestReportId = reports[idx].id; }
+                    saveReportsLocal(); renderReports(); resetFormToCreate(); formPanel.classList.add('hidden');
                     showToast('Perubahan laporan tersimpan di Google Sheet!', 'emerald');
                     return;
                 }
-
-                const newReport = {
-                    id: 'rep-' + Date.now(),
-                    pelapor,
-                    unsur,
-                    kecamatan,
-                    desa,
-                    lokasi,
-                    jenis,
-                    urgensi,
-                    deskripsi,
-                    timestamp: Date.now(),
-                    status: 'Aktif',
-                    ownedByMe: true
-                };
-
-                const res = await postToServer({
-                    action: 'addReport',
-                    ownerToken: getOwnerToken(),
-                    report: newReport
-                });
+                const newReport = { id: 'rep-' + Date.now(), pelapor, unsur, kecamatan, desa, lokasi, jenis, urgensi, deskripsi, timestamp: Date.now(), status: 'Aktif', ownedByMe: true };
+                const res = await postToServer({ action: 'addReport', ownerToken: getOwnerToken(), report: newReport });
                 if (!res.ok) throw new Error(res.error || 'Gagal mengirim laporan.');
-
                 newReport.id = res.id || newReport.id;
                 addOwnedId(newReport.id);
                 reports.unshift(newReport);
                 newestReportId = newReport.id;
                 saveReportsLocal();
-
                 activeFilter = 'Semua';
-                document.querySelectorAll('.filter-btn').forEach(btn => {
-                    btn.className = btn.dataset.filter === 'Semua'
-                        ? 'filter-btn active px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-[#065f46] text-white shadow-sm transition cursor-pointer'
-                        : 'filter-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-emerald-50 transition cursor-pointer';
-                });
-
-                renderReports();
-                resetFormToCreate();
-                formPanel.classList.add('hidden');
+                document.querySelectorAll('.filter-btn').forEach(btn => { btn.className = btn.dataset.filter === 'Semua' ? 'filter-btn active px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-[#065f46] text-white shadow-sm transition cursor-pointer' : 'filter-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-emerald-50 transition cursor-pointer'; });
+                renderReports(); resetFormToCreate(); formPanel.classList.add('hidden');
                 showToast('Laporan kejadian berhasil disimpan ke Google Sheet!', 'emerald');
                 openWAModal(newReport);
-            } catch (err) {
-                showToast(err.message || 'Gagal menyimpan ke Google Sheet.', 'red');
-            } finally {
-                submitBtn.disabled = false;
-                submitLabel.textContent = editId ? 'Simpan Perubahan' : 'Kirim Laporan';
-            }
+            } catch (err) { showToast(err.message || 'Gagal menyimpan ke Google Sheet.', 'red'); }
+            finally { submitBtn.disabled = false; submitLabel.textContent = editId ? 'Simpan Perubahan' : 'Kirim Laporan'; }
         });
 
         document.getElementById('admin-login-form').addEventListener('submit', (e) => {
             e.preventDefault();
             const pin = document.getElementById('admin-pin-input').value.trim();
             if (!pin) return;
-            isAdminMode = true;
-            activeAdminPin = pin;
-            sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
-            sessionStorage.setItem(ADMIN_PIN_STORAGE_KEY, pin);
-            closeAdminModal();
-            updateAdminUI();
-            renderReports();
+            isAdminMode = true; activeAdminPin = pin;
+            sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); sessionStorage.setItem(ADMIN_PIN_STORAGE_KEY, pin);
+            closeAdminModal(); updateAdminUI(); renderReports();
             showToast('Mode Admin aktif. PIN akan diverifikasi server saat menghapus laporan.', 'emerald');
         });
-
-        document.getElementById('admin-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'admin-modal') closeAdminModal();
-        });
-
-        document.getElementById('recap-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'recap-modal') closeRecapModal();
-        });
-
-        document.getElementById('wa-modal-send-btn').addEventListener('click', () => {
-            if (currentModalReportId) sendReportToWA(currentModalReportId);
-        });
-        document.getElementById('wa-modal-copy-btn').addEventListener('click', () => {
-            if (currentModalReportId) copyReportText(currentModalReportId);
-        });
-        document.getElementById('wa-confirm-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'wa-confirm-modal') closeWAModal();
-        });
+        document.getElementById('admin-modal').addEventListener('click', (e) => { if (e.target.id === 'admin-modal') closeAdminModal(); });
+        document.getElementById('recap-modal').addEventListener('click', (e) => { if (e.target.id === 'recap-modal') closeRecapModal(); });
+        document.getElementById('wa-modal-send-btn').addEventListener('click', () => { if (currentModalReportId) sendReportToWA(currentModalReportId); });
+        document.getElementById('wa-modal-copy-btn').addEventListener('click', () => { if (currentModalReportId) copyReportText(currentModalReportId); });
+        document.getElementById('wa-confirm-modal').addEventListener('click', (e) => { if (e.target.id === 'wa-confirm-modal') closeWAModal(); });
 
         document.querySelectorAll('.filter-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 activeFilter = btn.dataset.filter;
-                document.querySelectorAll('.filter-btn').forEach(b => {
-                    b.className = 'filter-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-emerald-50 transition cursor-pointer';
-                });
+                document.querySelectorAll('.filter-btn').forEach(b => { b.className = 'filter-btn px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-emerald-50 transition cursor-pointer'; });
                 btn.className = 'filter-btn active px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-[#065f46] text-white shadow-sm transition cursor-pointer';
                 renderReports();
             });
         });
 
-        // ==========================================
-        // PWA INSTALL PROMPT & SERVICE WORKER
-        // ==========================================
         let deferredPrompt = null;
         const installBtn = document.getElementById('btn-install-app');
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            if (installBtn) installBtn.classList.remove('hidden');
-        });
-
+        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; if (installBtn) installBtn.classList.remove('hidden'); });
         if (installBtn) {
             installBtn.addEventListener('click', async () => {
                 if (!deferredPrompt) return;
                 deferredPrompt.prompt();
                 const { outcome } = await deferredPrompt.userChoice;
-                if (outcome === 'accepted') {
-                    showToast('Aplikasi Portal Bencana Kudus sedang diinstal.', 'emerald');
-                }
-                deferredPrompt = null;
-                installBtn.classList.add('hidden');
+                if (outcome === 'accepted') showToast('Aplikasi Portal Bencana Kudus sedang diinstal.', 'emerald');
+                deferredPrompt = null; installBtn.classList.add('hidden');
             });
         }
-
-        window.addEventListener('appinstalled', () => {
-            if (installBtn) installBtn.classList.add('hidden');
-            showToast('Aplikasi berhasil terinstal di perangkat!', 'emerald');
-        });
+        window.addEventListener('appinstalled', () => { if (installBtn) installBtn.classList.add('hidden'); showToast('Aplikasi berhasil terinstal di perangkat!', 'emerald'); });
 
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch((err) => {
-                    console.warn('SW gagal didaftarkan:', err);
-                });
-            });
+            window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
         }
 
-        // Perbarui waktu relatif & sinkron berkala tiap 60 detik
         setInterval(() => {
             renderReports();
             syncFromServer(false, false);
+            fetchBMKGJatengWarnings();
         }, 60000);
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -1729,9 +1330,9 @@ _Siaga Informasi, Tanggap Aksi, Peduli Sesama_`;
             updateAdminUI();
             lucide.createIcons();
             fetchBMKGWeather();
+            fetchBMKGJatengWarnings();
             renderReports();
 
-            // Catat kunjungan baru 1x per sesi per hari (WIB)
             const todayKey = getWIBDateKey();
             const visitedFlag = 'portal_bencana_visited_sheet_' + todayKey;
             const shouldInc = !sessionStorage.getItem(visitedFlag);
