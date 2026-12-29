@@ -1,6 +1,6 @@
 {
   "name": "Portal Bencana Kudus",
-  "short_name": "Bencana Kudus",
+  "short_name": "Portal Bencana",
   "description": "Siaga Informasi, Tanggap Aksi, Peduli Sesama",
   "start_url": "./index.html",
   "scope": "./",
