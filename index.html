@@ -122,7 +122,7 @@
                 </div>
             </div>
             <p class="text-[10px] text-center text-emerald-200/80 leading-relaxed">
-                © 2026 PC LPBINU Kudus<br>Sumber data cuaca: BMKG
+                © 2026 PC LPBINU Kudus<br>Sumber data cuaca & gempa: BMKG
             </p>
         </div>
     </aside>
@@ -258,6 +258,41 @@
                         <a id="bmkg-warning-link" href="https://www.bmkg.go.id/peringatan-dini/curah-hujan/nowcasting/33" target="_blank" rel="noopener noreferrer"
                            class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#065f46] border border-emerald-200 transition">
                             <span>Peta BMKG Jateng</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Kartu Info Gempabumi Terkini BMKG (dari quake_cache) -->
+                <div id="quake-info-card" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3.5 min-w-0">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex flex-col items-center justify-center shrink-0">
+                            <span class="text-[9px] font-bold uppercase leading-none">M</span>
+                            <span id="quake-mag" class="text-base font-extrabold leading-tight">--</span>
+                        </div>
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-900 text-amber-300">
+                                    Info Gempa BMKG
+                                </span>
+                                <span id="quake-time" class="text-[11px] font-semibold text-slate-600">Menunggu cache...</span>
+                                <span id="quake-updated" class="text-[11px] text-slate-400"></span>
+                            </div>
+                            <h4 id="quake-wilayah" class="text-sm font-bold text-slate-900 leading-snug">
+                                Memuat informasi gempabumi terkini...
+                            </h4>
+                            <p id="quake-meta" class="text-xs text-slate-600">
+                                Kedalaman: -- • Koordinat: -- • Potensi: --
+                            </p>
+                            <p id="quake-felt" class="text-[11px] text-slate-500">
+                                Dirasakan: -
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <a id="quake-shakemap-link" href="https://www.bmkg.go.id/gempabumi/gempabumi-dirasakan" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition">
+                            <span id="quake-link-label">Info Gempa BMKG</span>
                             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                         </a>
                     </div>
@@ -639,12 +674,14 @@
     <script>
         const GAS_URL = 'https://script.google.com/macros/s/AKfycbw6Vt8p3QzM7mXeI74qDhEkAVQ21IYJBHrDMLo5g6YQA9RxoVKXSr70qwzO-E1LE1X-/exec';
         const NOWCAST_KUDUS_URL = 'https://www.bmkg.go.id/peringatan-dini/curah-hujan/nowcasting/33';
+        const BMKG_QUAKE_PAGE_URL = 'https://www.bmkg.go.id/gempabumi/gempabumi-dirasakan';
 
         const STORAGE_KEY = 'portal_bencana_kudus_pwa_v1';
         const OWNED_IDS_KEY = 'portal_bencana_kudus_owned_ids_v1';
         const OWNER_TOKEN_KEY = 'portal_bencana_kudus_owner_token_v1';
         const VISITOR_KEY = 'portal_bencana_kudus_visitors_v1';
         const WEATHER_CACHE_KEY = 'portal_bencana_kudus_weather_cache_v1';
+        const QUAKE_CACHE_KEY = 'portal_bencana_kudus_quake_cache_v1';
         const ADMIN_SESSION_KEY = 'portal_bencana_kudus_admin_v1';
         const ADMIN_PIN_STORAGE_KEY = 'portal_bencana_kudus_admin_pin_v1';
         const CLIENT_ID_KEY = 'portal_bencana_kudus_client_id_v1';
@@ -814,6 +851,58 @@
             } catch (e) { return null; }
         }
 
+        function saveQuakeCacheLocal(quakeObj) {
+            try {
+                if (quakeObj && quakeObj.wilayah) {
+                    localStorage.setItem(QUAKE_CACHE_KEY, JSON.stringify(quakeObj));
+                }
+            } catch (e) {}
+        }
+
+        function loadQuakeCacheLocal() {
+            try {
+                return JSON.parse(localStorage.getItem(QUAKE_CACHE_KEY) || 'null');
+            } catch (e) { return null; }
+        }
+
+        function renderQuakeCard(quake, updatedAt = '-') {
+            const magEl = document.getElementById('quake-mag');
+            const timeEl = document.getElementById('quake-time');
+            const updEl = document.getElementById('quake-updated');
+            const wilEl = document.getElementById('quake-wilayah');
+            const metaEl = document.getElementById('quake-meta');
+            const feltEl = document.getElementById('quake-felt');
+            const linkEl = document.getElementById('quake-shakemap-link');
+            const linkLabel = document.getElementById('quake-link-label');
+            if (!magEl || !wilEl) return;
+
+            if (!quake || !quake.wilayah) {
+                magEl.textContent = '--';
+                timeEl.textContent = 'Belum ada cache';
+                updEl.textContent = '';
+                wilEl.textContent = 'Data gempabumi belum tersedia di cache Google Sheet.';
+                metaEl.textContent = 'Jalankan updateAllCaches() di Apps Script untuk mengisi quake_cache.';
+                feltEl.textContent = 'Dirasakan: -';
+                if (linkEl) linkEl.href = BMKG_QUAKE_PAGE_URL;
+                if (linkLabel) linkLabel.textContent = 'Info Gempa BMKG';
+                return;
+            }
+
+            magEl.textContent = quake.magnitude || '--';
+            timeEl.textContent = `${quake.tanggal || '-'} • ${quake.jam || '-'}`;
+            updEl.textContent = updatedAt && updatedAt !== '-' ? `Cache: ${updatedAt}` : '';
+            wilEl.textContent = quake.wilayah;
+            metaEl.textContent = `Kedalaman: ${quake.kedalaman || '-'} • Koordinat: ${quake.koordinat || '-'} • Potensi: ${quake.potensi || '-'}`;
+            feltEl.textContent = `Dirasakan: ${quake.dirasakan && quake.dirasakan !== '-' ? quake.dirasakan : 'Tidak ada laporan dirasakan / cek situs BMKG'}`;
+
+            if (linkEl) {
+                linkEl.href = quake.shakemapUrl || BMKG_QUAKE_PAGE_URL;
+            }
+            if (linkLabel) {
+                linkLabel.textContent = quake.shakemapUrl ? 'Shakemap BMKG' : 'Info Gempa BMKG';
+            }
+        }
+
         async function syncFromServer(incrementVisitor = false, manualNotify = false) {
             const syncIcon = document.getElementById('icon-sync-now');
             if (syncIcon) syncIcon.classList.add('animate-spin');
@@ -835,6 +924,10 @@
                 }
                 if (json.warnings) {
                     if (json.warnings.weatherCache) saveWeatherCacheLocal(json.warnings.weatherCache);
+                    if (json.warnings.quake) {
+                        saveQuakeCacheLocal(json.warnings.quake);
+                        renderQuakeCard(json.warnings.quake, json.warnings.quakeUpdated || json.warnings.quake.fetchedAt || '-');
+                    }
                     renderBMKGWarningBanner(json.warnings, false);
                 }
                 setSyncIndicator('online', 'Live');
@@ -953,6 +1046,14 @@
 
                 if (w.weatherCache) saveWeatherCacheLocal(w.weatherCache);
 
+                if (w.quake) {
+                    saveQuakeCacheLocal(w.quake);
+                    renderQuakeCard(w.quake, w.quakeUpdated || w.quake.fetchedAt || '-');
+                } else {
+                    const localQuake = loadQuakeCacheLocal();
+                    if (localQuake) renderQuakeCard(localQuake, localQuake.fetchedAt || '-');
+                }
+
                 if (w.hasWarning || w.affectsKudus) {
                     renderBMKGWarningBanner(w, false);
                 } else {
@@ -961,6 +1062,8 @@
             } catch (err) {
                 clearTimeout(timeoutId);
                 renderBMKGWarningBanner(getEmptyKudusWarning(), true);
+                const localQuake = loadQuakeCacheLocal();
+                if (localQuake) renderQuakeCard(localQuake, localQuake.fetchedAt || '-');
             }
         }
 
@@ -1474,6 +1577,10 @@
                 if (!res.ok) throw new Error(res.error || 'Gagal menyimpan peringatan.');
                 if (res.warnings) {
                     if (res.warnings.weatherCache) saveWeatherCacheLocal(res.warnings.weatherCache);
+                    if (res.warnings.quake) {
+                        saveQuakeCacheLocal(res.warnings.quake);
+                        renderQuakeCard(res.warnings.quake, res.warnings.quakeUpdated || res.warnings.quake.fetchedAt || '-');
+                    }
                     renderBMKGWarningBanner(res.warnings, false);
                 }
                 closeWarningModal();
@@ -1562,6 +1669,8 @@
         window.addEventListener('DOMContentLoaded', async () => {
             populateDesaDropdown(kecInput.value);
             loadVisitorsLocal();
+            const cachedQuake = loadQuakeCacheLocal();
+            if (cachedQuake) renderQuakeCard(cachedQuake, cachedQuake.fetchedAt || '-');
             updateAdminUI();
             lucide.createIcons();
             renderReports();
